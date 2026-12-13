@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  [2026-12-13] gigi916@naver.com 돌잔치 모바일 초대장 샘플 (단일 HTML 파일, 빌드/서버 불필요)
+  - "도윤", "○○" 로 표시된 부분은 실제 정보로 교체
+  - 사진은 images/ 폴더에 넣고 .photo 영역의 주석 처리된 <img> 태그를 사용
+-->
+<title>도윤이의 첫 번째 생일에 초대합니다</title>
+<meta name="description" content="2027년 2월 13일(토) 오전 11시 · ○○ 돌잔치홀">
+
+<!-- [2026-12-13] gigi916@naver.com 카카오톡/문자로 링크 보낼 때 뜨는 미리보기(제목·설명·썸네일).
+     호스팅 후 og:image, og:url 은 반드시 https:// 로 시작하는 절대 주소로 교체 (권장 이미지 1200x630) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="도윤이의 첫 번째 생일에 초대합니다">
+<meta property="og:description" content="2027년 2월 13일(토) 오전 11시 · ○○ 돌잔치홀">
+<!-- [2026-12-13] gigi916@naver.com GitHub Pages 주소 반영. og.jpg 는 images/ 폴더에 추가 필요 -->
+<meta property="og:image" content="https://heo0916.github.io/dol/images/og.jpg">
+<meta property="og:url" content="https://heo0916.github.io/dol/">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #fbf7f2;
+    --card: #ffffff;
+    --ink: #4a3f35;
+    --sub: #8c7b6b;
+    --accent: #d98b5f;
+    --accent-soft: #fbe9dc;
+    --line: #eee3d8;
+    --sun: #d9534f;
+    --sat: #4a78c2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: #ece6df;
+    font-family: 'Gowun Dodum', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    color: var(--ink);
+    line-height: 1.75;
+    word-break: keep-all;
+  }
+  main {
+    max-width: 430px;
+    margin: 0 auto;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow: hidden;
+    box-shadow: 0 0 24px rgba(0,0,0,.06);
+  }
+  section { padding: 56px 28px; text-align: center; border-bottom: 1px solid var(--line); }
+  .eyebrow {
+    font-family: 'Gowun Batang', serif;
+    font-size: 12px; letter-spacing: .35em; color: var(--accent);
+    font-weight: 700; margin-bottom: 6px;
+  }
+  h2 { font-family: 'Gowun Batang', serif; font-size: 20px; font-weight: 400; margin-bottom: 28px; }
+  p { font-size: 15px; }
+  .muted { color: var(--sub); font-size: 14px; }
+
+  /* ---------- 커버 ---------- */
+  .cover { padding: 0 0 48px; }
+  .photo {
+    width: 100%; aspect-ratio: 4 / 5;
+    background: linear-gradient(160deg, #f6dcc8 0%, #f3e7da 55%, #dfe8e3 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: #b39a86; font-size: 14px; position: relative;
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover .title { margin-top: 36px; font-family: 'Gowun Batang', serif; }
+  .cover .title small { display: block; font-size: 13px; letter-spacing: .3em; color: var(--accent); }
+  .cover .title strong { display: block; font-size: 28px; font-weight: 700; margin: 6px 0 14px; }
+  .cover .when { font-size: 15px; color: var(--sub); }
+
+  /* ---------- 인사말 ---------- */
+  .greeting p { font-size: 15.5px; line-height: 2.05; }
+  .parents { margin-top: 32px; font-size: 15px; }
+  .parents b { font-weight: 700; }
+
+  /* ---------- 달력 + D-day ---------- */
+  .cal { background: var(--card); border-radius: 16px; padding: 22px 16px; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+  .cal-head { font-family: 'Gowun Batang', serif; font-size: 17px; margin-bottom: 14px; }
+  .cal table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .cal th { font-size: 12px; color: var(--sub); font-weight: 400; padding-bottom: 8px; }
+  .cal td { height: 38px; font-size: 14px; }
+  .cal th:first-child, .cal td:first-child { color: var(--sun); }
+  .cal th:last-child, .cal td:last-child { color: var(--sat); }
+  .cal td.event span {
+    display: inline-flex; width: 34px; height: 34px; border-radius: 50%;
+    align-items: center; justify-content: center;
+    background: var(--accent); color: #fff; font-weight: 700;
+  }
+  .dday { margin-top: 22px; font-size: 15px; }
+  .dday b { color: var(--accent); font-size: 18px; }
+
+  /* ---------- 진행 순서 ---------- */
+  .timeline { list-style: none; text-align: left; max-width: 300px; margin: 0 auto; }
+  .timeline li { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  .timeline li:last-child { border-bottom: 0; }
+  .timeline time { color: var(--accent); min-width: 52px; font-weight: 700; }
+
+  /* ---------- 갤러리 ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .gallery div {
+    aspect-ratio: 1; border-radius: 8px;
+    background: linear-gradient(135deg, #f3e3d6, #e7eee9);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #b39a86;
+  }
+
+  /* ---------- 오시는 길 ---------- */
+  .map-box {
+    height: 180px; border-radius: 12px; margin-bottom: 18px;
+    background: repeating-linear-gradient(45deg, #efe7de, #efe7de 10px, #f5efe8 10px, #f5efe8 20px);
+    display: flex; align-items: center; justify-content: center; color: #b39a86; font-size: 13px;
+  }
+  .venue-name { font-size: 18px; font-weight: 700; }
+  .btn-row { display: flex; gap: 8px; margin: 18px 0 26px; }
+  .btn {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center;
+    padding: 12px 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font: inherit; font-size: 14px;
+    text-decoration: none; cursor: pointer;
+  }
+  .btn:active { background: var(--accent-soft); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .info { text-align: left; background: var(--card); border-radius: 12px; padding: 18px 20px; }
+  .info dt { font-weight: 700; font-size: 14px; color: var(--accent); }
+  .info dd { font-size: 14px; margin-bottom: 12px; }
+  .info dd:last-child { margin-bottom: 0; }
+
+  /* ---------- 마음 전하실 곳 ---------- */
+  details { background: var(--card); border-radius: 12px; margin-bottom: 10px; text-align: left; overflow: hidden; }
+  summary {
+    list-style: none; cursor: pointer; padding: 16px 20px; font-size: 15px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '＋'; color: var(--sub); }
+  details[open] summary::after { content: '－'; }
+  .account { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-top: 1px solid var(--line); gap: 12px; }
+  .account p { font-size: 14px; }
+  .account .btn { flex: 0 0 auto; padding: 8px 14px; font-size: 13px; }
+
+  /* ---------- 푸터 / 토스트 ---------- */
+  footer { padding: 40px 28px 56px; text-align: center; }
+  footer .btn-row { margin: 0 0 22px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 40px; transform: translate(-50%, 20px);
+    background: rgba(60, 50, 42, .92); color: #fff; padding: 10px 18px; border-radius: 20px;
+    font-size: 14px; opacity: 0; pointer-events: none; transition: .25s;
+    max-width: calc(100% - 48px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* 스크롤 시 부드럽게 나타나는 효과 (모션 줄이기 설정 사용자 존중) */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s, transform .7s; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- 1. 커버 -->
+  <section class="cover">
+    <div class="photo">
+      <!-- <img src="images/main.jpg" alt="도윤이 대표 사진"> -->
+      대표 사진 (세로 4:5 권장)
+    </div>
+    <div class="title">
+      <small>FIRST BIRTHDAY</small>
+      <strong>도윤이의 첫 번째 생일</strong>
+    </div>
+    <p class="when">2027년 2월 13일 토요일 오전 11시<br>○○ 돌잔치홀 2층 ○○홀</p>
+  </section>
+
+  <!-- 2. 인사말 -->
+  <section class="greeting reveal">
+    <p class="eyebrow">INVITATION</p>
+    <h2>소중한 분들을 초대합니다</h2>
+    <p>
+      작고 여린 손으로 세상을 처음 만난 지<br>
+      어느덧 일 년이 되었습니다.<br><br>
+      그동안 도윤이가 건강하게 자랄 수 있도록<br>
+      아낌없이 사랑 주신 분들을 모시고<br>
+      감사의 마음을 나누고자 합니다.<br><br>
+      바쁘시더라도 오셔서<br>
+      도윤이의 첫 생일을 축복해 주세요.
+    </p>
+    <p class="parents">아빠 <b>○○○</b> · 엄마 <b>○○○</b> 의 아들 <b>도윤</b></p>
+  </section>
+
+  <!-- 3. 일시 (달력 + D-day) -->
+  <section class="reveal">
+    <p class="eyebrow">WHEN</p>
+    <h2>2027. 02. 13. 토요일 오전 11시</h2>
+    <div class="cal">
+      <div class="cal-head">2027년 2월</div>
+      <table aria-label="2027년 2월 달력">
+        <thead><tr><th>일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr></thead>
+        <tbody id="cal-body"></tbody>
+      </table>
+    </div>
+    <p class="dday" id="dday"></p>
+  </section>
+
+  <!-- 4. 진행 순서 (예시 — 대관 업체와 협의 후 수정) -->
+  <section class="reveal">
+    <p class="eyebrow">PROGRAM</p>
+    <h2>진행 순서</h2>
+    <ul class="timeline">
+      <li><time>11:00</time><span>손님 맞이 · 식사 시작</span></li>
+      <li><time>12:00</time><span>성장 동영상 상영</span></li>
+      <li><time>12:20</time><span>돌잡이</span></li>
+      <li><time>12:40</time><span>감사 인사 · 가족 사진</span></li>
+    </ul>
+    <p class="muted" style="margin-top:18px">식사는 도착하시는 대로 편하게 하시면 됩니다.</p>
+  </section>
+
+  <!-- 5. 갤러리 -->
+  <section class="reveal">
+    <p class="eyebrow">GALLERY</p>
+    <h2>도윤이의 열두 달</h2>
+    <div class="gallery">
+      <div>50일</div><div>100일</div><div>4개월</div>
+      <div>6개월</div><div>9개월</div><div>12개월</div>
+    </div>
+  </section>
+
+  <!-- 6. 오시는 길 -->
+  <section class="reveal">
+    <p class="eyebrow">LOCATION</p>
+    <h2>오시는 길</h2>
+    <div class="map-box">지도 이미지 (캡처본 또는 지도 API)</div>
+    <p class="venue-name">○○ 돌잔치홀 2층 ○○홀</p>
+    <p class="muted">서울특별시 ○○구 ○○로 123 · Tel. 02-000-0000</p>
+    <div class="btn-row">
+      <a class="btn" id="naver-map" target="_blank" rel="noopener noreferrer">네이버지도</a>
+      <a class="btn" id="kakao-map" target="_blank" rel="noopener noreferrer">카카오맵</a>
+    </div>
+    <dl class="info">
+      <dt>지하철</dt><dd>○호선 ○○역 ○번 출구 도보 5분</dd>
+      <dt>버스</dt><dd>○○역 정류장 하차 (간선 000, 지선 0000)</dd>
+      <dt>주차</dt><dd>건물 지하주차장 2시간 무료 (안내데스크에서 등록)</dd>
+    </dl>
+  </section>
+
+  <!-- 7. 마음 전하실 곳 (원치 않으면 섹션 통째로 삭제) -->
+  <section class="reveal">
+    <p class="eyebrow">ACCOUNT</p>
+    <h2>마음 전하실 곳</h2>
+    <p class="muted" style="margin-bottom:20px">참석이 어려우신 분들을 위해 적어두었습니다.</p>
+    <details>
+      <summary>아빠에게</summary>
+      <div class="account">
+        <p>○○은행 000-0000-0000<br><span class="muted">예금주 ○○○</span></p>
+        <button class="btn" type="button" data-copy="○○은행 000-0000-0000">복사</button>
+      </div>
+    </details>
+    <details>
+      <summary>엄마에게</summary>
+      <div class="account">
+        <p>○○은행 000-0000-0000<br><span class="muted">예금주 ○○○</span></p>
+        <button class="btn" type="button" data-copy="○○은행 000-0000-0000">복사</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- 8. 참석 여부 + 공유 -->
+  <footer class="reveal">
+    <div class="btn-row">
+      <a class="btn primary" id="rsvp" target="_blank" rel="noopener noreferrer">참석 여부 알려주기</a>
+    </div>
+    <div class="btn-row">
+      <button class="btn" type="button" id="share">공유하기</button>
+      <button class="btn" type="button" id="copy-link">링크 복사</button>
+    </div>
+    <p class="muted">함께해 주셔서 감사합니다.</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // [2026-12-13] gigi916@naver.com 초대장 설정값 — 실제 정보로 교체
+  const CONFIG = {
+    eventAt: new Date('2027-02-13T11:00:00+09:00'), // KST 기준 행사 시작 시각
+    babyName: '도윤',
+    venueQuery: '○○ 돌잔치홀',                      // 지도 앱 검색어 (정확한 업체명 권장)
+    rsvpUrl: '',                                     // 구글폼 등 참석 응답 링크 (비우면 안내 토스트)
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const toastEl = $('#toast');
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  // ---------- 달력: 행사 월을 UTC 기준으로 계산 (기기 시간대 영향 제거) ----------
+  function renderCalendar() {
+    const kst = new Date(CONFIG.eventAt.getTime() + 9 * 3600e3);
+    const y = kst.getUTCFullYear(), m = kst.getUTCMonth(), d = kst.getUTCDate();
+    const firstDow = new Date(Date.UTC(y, m, 1)).getUTCDay();
+    const lastDate = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const tbody = $('#cal-body');
+    let row = document.createElement('tr');
+    for (let i = 0; i < firstDow; i++) row.appendChild(document.createElement('td'));
+    for (let day = 1; day <= lastDate; day++) {
+      const td = document.createElement('td');
+      if (day === d) {
+        td.className = 'event';
+        const s = document.createElement('span');
+        s.textContent = day;
+        td.appendChild(s);
+      } else {
+        td.textContent = day;
+      }
+      row.appendChild(td);
+      if ((firstDow + day) % 7 === 0) { tbody.appendChild(row); row = document.createElement('tr'); }
+    }
+    if (row.children.length) tbody.appendChild(row);
+  }
+
+  // ---------- D-day: 날짜 단위(KST) 차이로 계산 ----------
+  function renderDday() {
+    const kstDay = (dt) => {
+      const k = new Date(dt.getTime() + 9 * 3600e3);
+      return Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate());
+    };
+    const diff = Math.round((kstDay(CONFIG.eventAt) - kstDay(new Date())) / 864e5);
+    const el = $('#dday');
+    const name = document.createElement('b');
+    if (diff > 0) {
+      el.append(`${CONFIG.babyName}이의 첫 생일까지 `);
+      name.textContent = `D-${diff}`;
+      el.append(name);
+    } else if (diff === 0) {
+      name.textContent = '오늘이 바로 그날입니다!';
+      el.append(name);
+    } else {
+      el.textContent = '함께 축하해 주셔서 감사합니다.';
+    }
+  }
+
+  // ---------- 클립보드: https/localhost 외 환경(file:// 등)을 위한 폴백 포함 ----------
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* 아래 폴백으로 진행 */ }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  function bindActions() {
+    const q = encodeURIComponent(CONFIG.venueQuery);
+    $('#naver-map').href = `https://map.naver.com/p/search/${q}`;
+    $('#kakao-map').href = `https://map.kakao.com/link/search/${q}`;
+
+    const rsvp = $('#rsvp');
+    if (CONFIG.rsvpUrl) {
+      rsvp.href = CONFIG.rsvpUrl;
+    } else {
+      rsvp.href = '#';
+      rsvp.addEventListener('click', (e) => { e.preventDefault(); toast('샘플: 구글폼 링크를 연결하세요'); });
+    }
+
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        toast((await copyText(btn.dataset.copy)) ? '계좌번호가 복사되었습니다' : '복사에 실패했습니다. 길게 눌러 복사해 주세요');
+      });
+    });
+
+    $('#copy-link').addEventListener('click', async () => {
+      toast((await copyText(location.href)) ? '링크가 복사되었습니다' : '복사에 실패했습니다');
+    });
+
+    // 모바일에서는 OS 공유 시트(카카오톡 포함)를 띄우고, 미지원 브라우저는 링크 복사로 대체
+    $('#share').addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url: location.href });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return; // 사용자가 공유 취소
+        }
+      }
+      toast((await copyText(location.href)) ? '링크가 복사되었습니다' : '복사에 실패했습니다');
+    });
+  }
+
+  function bindReveal() {
+    const items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.15 });
+    items.forEach((el) => io.observe(el));
+  }
+
+  renderCalendar();
+  renderDday();
+  bindActions();
+  bindReveal();
+})();
+</script>
+</body>
+</html>
