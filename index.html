@@ -237,9 +237,8 @@
     </dl>
   </section>
 
-  <!-- 7. 참석 여부 + 공유 -->
+  <!-- 7. 공유 ([2026-12-14] gigi916@naver.com 가족 대상이라 참석 여부 버튼 제거) -->
   <footer class="reveal">
-    <a class="pill" id="rsvp" target="_blank" rel="noopener noreferrer">참석 여부 전달하기</a>
     <div class="pill-row">
       <button class="pill ghost" type="button" id="share">공유하기</button>
       <button class="pill ghost" type="button" id="copy-link">링크 복사</button>
@@ -267,7 +266,6 @@
     babyName: '도하',
     venueQuery: '드마리스 부천점',                        // 지도 앱 검색어 (정확한 업체명 권장)
     address: '경기 부천시 원미구 길주로 71 리파인빌 3층',
-    rsvpUrl: '',                                       // 구글폼 링크 (비우면 안내 토스트)
     cover: 'images/cover.jpg',
     map: 'images/map.jpg',
   };
@@ -453,14 +451,6 @@
     $('#copy-addr').addEventListener('click', async () => {
       toast((await copyText(CONFIG.address)) ? '주소가 복사되었습니다' : '복사에 실패했습니다');
     });
-
-    const rsvp = $('#rsvp');
-    if (CONFIG.rsvpUrl) {
-      rsvp.href = CONFIG.rsvpUrl;
-    } else {
-      rsvp.href = '#';
-      rsvp.addEventListener('click', (e) => { e.preventDefault(); toast('샘플: 구글폼 링크를 연결하세요'); });
-    }
 
     $('#copy-link').addEventListener('click', async () => {
       toast((await copyText(location.href)) ? '링크가 복사되었습니다' : '복사에 실패했습니다');
