@@ -26,6 +26,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 
+<script>
+  // [2026-12-14] gigi916@naver.com 디자인 시안 전환: 주소 뒤 ?theme=a|b|c (없으면 DEFAULT_THEME)
+  // - 화면 깜빡임을 막기 위해 본문 그리기 전에 head 에서 테마를 먼저 지정
+  // - 시안별 추가 글꼴은 해당 시안일 때만 불러와 기본 시안의 로딩 속도에 영향 없음
+  (function () {
+    var DEFAULT_THEME = 'a';
+    var THEME_FONTS = {
+      a: null,
+      b: 'https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Gowun+Dodum&display=swap',
+      c: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap'
+    };
+    var t = new URLSearchParams(location.search).get('theme');
+    if (!Object.prototype.hasOwnProperty.call(THEME_FONTS, t)) t = DEFAULT_THEME; // 허용 값 외 입력 무시
+    document.documentElement.setAttribute('data-theme', t);
+    if (THEME_FONTS[t]) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = THEME_FONTS[t];
+      document.head.appendChild(link);
+    }
+  })();
+</script>
+
 <style>
   :root {
     --bg: #f6f3ee;
@@ -34,7 +57,10 @@
     --sub: #85807a;
     --line: #e0dbd3;
     --ph: #e7e1d8;          /* 사진 자리표시 색 */
-    --en: 'Cormorant Garamond', 'Times New Roman', serif;
+    --en: 'Cormorant Garamond', 'Times New Roman', serif;   /* 작은 영문 라벨 */
+    --display: 'Cormorant Garamond', 'Times New Roman', serif; /* 큰 제목 */
+    --num: 'Cormorant Garamond', 'Times New Roman', serif;     /* 날짜·카운트다운 숫자 */
+    --point: #1f1d1a;                                          /* 강조색 */
     --ko: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -48,7 +74,7 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
   .label { font-family: var(--en); font-size: 13px; letter-spacing: .32em; text-transform: uppercase; color: var(--sub); }
-  .display { font-family: var(--en); font-style: italic; font-weight: 400; font-size: 34px; line-height: 1.15; margin: 14px 0 36px; }
+  .display { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 34px; line-height: 1.15; margin: 14px 0 36px; }
   /* 영문 폰트에는 한글 글리프가 없어 기울임이 가짜로 적용되므로, 한글 제목은 본문 폰트로 */
   .display.ko { font-family: var(--ko); font-style: normal; font-size: 22px; font-weight: 400; letter-spacing: -.01em; }
   .body { font-size: 14.5px; font-weight: 300; color: #4a4642; line-height: 2.1; }
@@ -57,17 +83,19 @@
   /* ---------- 커버: 풀스크린 사진 + 텍스트 오버레이 ---------- */
   .cover {
     position: relative; height: 100vh; height: 100svh; min-height: 560px; padding: 0;
-    color: #fff; background: #8d8378 center / cover no-repeat;
+    color: #fff;
     display: flex; flex-direction: column; justify-content: space-between;
   }
   .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%); }
   .cover > * { position: relative; z-index: 1; }
+  /* 사진을 별도 요소로 분리: 시안 A는 화면 전체, B·C는 액자 형태로 배치 */
+  .cover > .cover-photo { position: absolute; inset: 0; z-index: 0; background: #8d8378 center / cover no-repeat; display: flex; align-items: center; justify-content: center; }
   .cover-top { padding: 40px 28px 0; display: flex; justify-content: space-between; font-family: var(--en); font-size: 13px; letter-spacing: .25em; }
   .cover-bottom { padding: 0 28px 56px; text-align: left; }
   .cover-bottom .label { color: rgba(255,255,255,.85); }
-  .cover h1 { font-family: var(--en); font-style: italic; font-weight: 400; font-size: 52px; line-height: 1.02; margin: 12px 0 20px; }
+  .cover h1 { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 52px; line-height: 1.02; margin: 12px 0 20px; }
   .cover p { font-size: 14px; font-weight: 300; letter-spacing: .04em; opacity: .92; }
-  .cover .ph-note { position: absolute; top: 50%; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: .2em; opacity: .55; z-index: 0; }
+  .cover .ph-note { font-size: 12px; letter-spacing: .2em; opacity: .55; }
   .scroll-hint { position: absolute; left: 50%; bottom: 18px; width: 1px; height: 28px; background: rgba(255,255,255,.6); animation: hint 2s ease-in-out infinite; }
   @keyframes hint { 0%,100% { transform: translateY(0); opacity: .3 } 50% { transform: translateY(6px); opacity: 1 } }
 
@@ -77,18 +105,18 @@
   .born { margin-top: 6px; font-family: var(--en); font-style: italic; font-size: 15px; letter-spacing: .08em; color: var(--sub); }
 
   /* ---------- 일시 ---------- */
-  .date-big { font-family: var(--en); font-size: 64px; line-height: 1; letter-spacing: .02em; }
+  .date-big { font-family: var(--num); font-size: 64px; line-height: 1; letter-spacing: .02em; }
   .date-sub { font-family: var(--en); font-size: 15px; letter-spacing: .3em; color: var(--sub); margin: 14px 0 6px; }
   .date-ko { font-size: 14px; font-weight: 300; }
   .cal { margin: 44px auto 0; max-width: 300px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0 10px; }
   .cal table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .cal th { font-family: var(--en); font-size: 12px; font-weight: 500; color: var(--sub); letter-spacing: .1em; padding-bottom: 8px; }
-  .cal td { height: 36px; font-family: var(--en); font-size: 16px; }
+  .cal td { height: 36px; font-family: var(--num); font-size: 16px; }
   .cal th:first-child, .cal td:first-child { color: #b8665a; }
   .cal td.event span { display: inline-flex; width: 32px; height: 32px; border-radius: 50%; align-items: center; justify-content: center; background: var(--ink); color: #fff; }
   .countdown { display: flex; justify-content: center; gap: 22px; margin-top: 40px; }
   .countdown div { min-width: 44px; }
-  .countdown b { display: block; font-family: var(--en); font-weight: 400; font-size: 32px; line-height: 1.1; }
+  .countdown b { display: block; font-family: var(--num); font-weight: 400; font-size: 32px; line-height: 1.1; }
   .countdown span { font-family: var(--en); font-size: 11px; letter-spacing: .2em; color: var(--sub); }
   .countdown-msg { margin-top: 18px; font-size: 13.5px; font-weight: 300; color: var(--sub); }
   .countdown-msg b { color: var(--ink); font-weight: 500; }
@@ -139,7 +167,7 @@
   .pill { display: block; width: 100%; padding: 16px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14.5px; text-decoration: none; text-align: center; }
   .pill.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
   .pill-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .thanks { font-family: var(--en); font-style: italic; font-size: 30px; margin: 72px 0 6px; }
+  .thanks { font-family: var(--display); font-style: italic; font-size: 30px; margin: 72px 0 6px; }
   footer { padding: 0 32px 72px; text-align: center; }
 
   .toast { position: fixed; left: 50%; bottom: 36px; z-index: 60; transform: translate(-50%, 16px); background: rgba(31,29,26,.92); color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: .25s; max-width: calc(100% - 48px); }
@@ -152,6 +180,83 @@
     .reveal { opacity: 1; transform: none; transition: none; }
     .scroll-hint { animation: none; }
   }
+
+  /* ---------- 시안 미리보기 전환 바 (?theme= 로 접속했을 때만 표시) ---------- */
+  .theme-switch { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 4px 16px rgba(0,0,0,.12); font-family: 'Pretendard', -apple-system, sans-serif; }
+  .theme-switch a { padding: 7px 12px; border-radius: 999px; font-size: 12px; color: #333; text-decoration: none; white-space: nowrap; }
+  .theme-switch a[aria-current="true"] { background: #1f1d1a; color: #fff; }
+
+  /* =====================================================================
+     [2026-12-14] gigi916@naver.com 시안 B "하늘" — 흰 바탕 + 파스텔 블루, 아치형 사진 액자, 필기체 제목
+     ===================================================================== */
+  [data-theme="b"] {
+    --bg: #ffffff; --paper: #f3f8fd; --ink: #24456b; --sub: #7d93ad; --line: #dde7f1; --ph: #e4edf7; --point: #6fa6d9;
+    --display: 'Pinyon Script', 'Cormorant Garamond', cursive;
+    --ko: 'Gowun Dodum', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  }
+  [data-theme="b"] body { background: #e8f1fa; }
+  [data-theme="b"] main > section:nth-of-type(even) { background: var(--paper); }
+  [data-theme="b"] .cover { height: auto; min-height: 0; padding: 44px 32px 72px; color: var(--ink); background: linear-gradient(180deg, #e6f1fb 0%, #ffffff 75%); justify-content: flex-start; }
+  [data-theme="b"] .cover::after { display: none; }
+  [data-theme="b"] .cover > .cover-photo { position: relative; inset: auto; order: 1; width: 78%; aspect-ratio: 3 / 4; margin: 26px auto 0; border-radius: 999px 999px 20px 20px; border: 6px solid #fff; background-color: var(--ph); color: var(--sub); box-shadow: 0 12px 32px rgba(36,69,107,.12); }
+  [data-theme="b"] .cover-top { order: 0; padding: 0; justify-content: center; gap: 18px; color: var(--sub); }
+  [data-theme="b"] .cover-bottom { order: 2; padding: 34px 0 0; text-align: center; }
+  [data-theme="b"] .cover-bottom .label, [data-theme="b"] .label { color: var(--point); }
+  [data-theme="b"] .cover h1 { font-style: normal; font-size: 50px; line-height: 1.1; }
+  [data-theme="b"] .cover p { color: var(--sub); opacity: 1; }
+  [data-theme="b"] .scroll-hint { display: none; }
+  [data-theme="b"] .display { font-style: normal; font-size: 42px; line-height: 1.15; }
+  [data-theme="b"] .thanks { font-style: normal; font-size: 44px; color: var(--point); }
+  [data-theme="b"] .body { color: #4b6078; font-weight: 400; }
+  [data-theme="b"] .cal td.event span { background: var(--point); }
+  [data-theme="b"] .gallery { gap: 8px; margin: 0; }
+  [data-theme="b"] .gallery button { border-radius: 999px 999px 14px 14px; }
+  [data-theme="b"] .map { margin: 0 0 36px; border-radius: 18px; }
+  [data-theme="b"] .pill { background: var(--point); }
+  [data-theme="b"] .pill.ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+
+  /* =====================================================================
+     [2026-12-14] gigi916@naver.com 시안 C "블루 팝" — 흰 바탕 + 코발트 블루, 굵은 산세리프, 노란 1st 스티커
+     ===================================================================== */
+  [data-theme="c"] {
+    --bg: #ffffff; --paper: #f1f5ff; --ink: #14213d; --sub: #6b7a99; --line: #e3e9f5; --ph: #e6edfd; --point: #2f6bff; --sun: #ffd23f;
+    --en: 'Bricolage Grotesque', 'Pretendard', sans-serif;
+    --display: 'Bricolage Grotesque', 'Pretendard', sans-serif;
+    --num: 'Bricolage Grotesque', 'Pretendard', sans-serif;
+  }
+  [data-theme="c"] body { background: #dde7ff; }
+  [data-theme="c"] .cover { height: auto; min-height: 0; padding: 22px 18px 60px; color: var(--ink); background: var(--bg); justify-content: flex-start; }
+  [data-theme="c"] .cover::after { display: none; }
+  [data-theme="c"] .cover > .cover-photo { position: relative; inset: auto; order: 1; aspect-ratio: 4 / 5; margin-top: 16px; border-radius: 28px; background-color: var(--ph); color: var(--sub); }
+  [data-theme="c"] .cover-photo::after { content: '1st'; position: absolute; right: 14px; bottom: -28px; width: 88px; height: 88px; border-radius: 50%; background: var(--sun); color: var(--ink); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 26px; transform: rotate(-10deg); box-shadow: 0 6px 18px rgba(20,33,61,.18); }
+  [data-theme="c"] .cover-top { order: 0; padding: 0 6px; font-weight: 800; letter-spacing: .08em; color: var(--point); }
+  [data-theme="c"] .cover-bottom { order: 2; padding: 34px 6px 0; }
+  [data-theme="c"] .cover-bottom .label, [data-theme="c"] .label { color: var(--point); font-weight: 800; letter-spacing: .16em; font-size: 12px; }
+  [data-theme="c"] .cover h1 { font-style: normal; font-weight: 800; font-size: 56px; line-height: .95; letter-spacing: -.035em; margin: 10px 0 18px; }
+  [data-theme="c"] .cover p { color: var(--sub); opacity: 1; font-weight: 500; }
+  [data-theme="c"] .scroll-hint { display: none; }
+  [data-theme="c"] .display { font-style: normal; font-weight: 800; font-size: 38px; line-height: 1.02; letter-spacing: -.03em; }
+  [data-theme="c"] .thanks { font-style: normal; font-weight: 800; font-size: 42px; letter-spacing: -.03em; color: var(--point); }
+  [data-theme="c"] .body { color: #3c4a66; font-weight: 400; }
+  [data-theme="c"] .born { font-style: normal; font-weight: 500; color: var(--point); }
+  [data-theme="c"] .rule { width: 3px; height: 28px; border-radius: 2px; background: var(--point); }
+  [data-theme="c"] .date-big { font-weight: 800; font-size: 84px; letter-spacing: -.04em; color: var(--point); }
+  [data-theme="c"] .date-sub { font-weight: 800; letter-spacing: .14em; color: var(--ink); }
+  [data-theme="c"] .cal { border: 0; background: var(--paper); border-radius: 20px; padding: 20px 14px 12px; }
+  [data-theme="c"] .cal th { font-weight: 800; }
+  [data-theme="c"] .cal td.event span { background: var(--point); font-weight: 800; }
+  [data-theme="c"] .countdown { gap: 8px; }
+  [data-theme="c"] .countdown div { min-width: 64px; padding: 10px 0 6px; border-radius: 14px; background: var(--paper); }
+  [data-theme="c"] .countdown b { font-weight: 800; }
+  [data-theme="c"] .countdown span { font-weight: 800; letter-spacing: .12em; }
+  [data-theme="c"] .gallery { gap: 8px; margin: 0; }
+  [data-theme="c"] .gallery button { border-radius: 18px; }
+  [data-theme="c"] .map { margin: 0 0 32px; border-radius: 22px; }
+  [data-theme="c"] .nav-links { border: 0; gap: 8px; }
+  [data-theme="c"] .nav-links a { border-radius: 14px; background: var(--paper); font-weight: 600; }
+  [data-theme="c"] .nav-links a + a { border-left: 0; }
+  [data-theme="c"] .pill { background: var(--point); font-weight: 700; }
+  [data-theme="c"] .pill.ghost { background: var(--paper); color: var(--point); border: 0; }
 </style>
 </head>
 <body>
@@ -159,7 +264,7 @@
 
   <!-- 1. 커버 -->
   <section class="cover" id="cover">
-    <span class="ph-note" id="cover-note">COVER PHOTO</span>
+    <div class="cover-photo" id="cover-photo"><span class="ph-note" id="cover-note">COVER PHOTO</span></div>
     <div class="cover-top"><span>02.13</span><span>2027</span></div>
     <div class="cover-bottom">
       <p class="label">The First Birthday</p>
@@ -479,7 +584,25 @@
     items.forEach((el) => io.observe(el));
   }
 
-  applyBackground($('#cover'), CONFIG.cover, () => $('#cover-note').remove());
+  // [2026-12-14] gigi916@naver.com 시안 비교용 전환 바: ?theme= 로 접속했을 때만 노출 (손님용 기본 주소에는 안 보임)
+  function renderThemeSwitcher() {
+    if (!new URLSearchParams(location.search).has('theme')) return;
+    const current = document.documentElement.getAttribute('data-theme');
+    const bar = document.createElement('nav');
+    bar.className = 'theme-switch';
+    bar.setAttribute('aria-label', '디자인 시안 선택');
+    [['a', 'A 에디토리얼'], ['b', 'B 하늘'], ['c', 'C 블루 팝']].forEach(([key, label]) => {
+      const a = document.createElement('a');
+      a.href = `?theme=${key}`;
+      a.textContent = label;
+      if (key === current) a.setAttribute('aria-current', 'true');
+      bar.appendChild(a);
+    });
+    document.body.appendChild(bar);
+  }
+
+  applyBackground($('#cover-photo'), CONFIG.cover, () => $('#cover-note').remove());
+  renderThemeSwitcher();
   applyBackground($('#map'), CONFIG.map, () => { $('#map').textContent = ''; });
   renderCalendar();
   startCountdown();
