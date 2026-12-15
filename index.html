@@ -291,8 +291,9 @@
   [data-theme="d"] .d-sub { font-family: var(--en); font-weight: 500; font-size: 16px; color: var(--sub); margin-top: 18px; letter-spacing: .03em; }
   [data-theme="d"] .d-title { font-family: var(--display); font-size: 56px; line-height: 1.05; color: var(--ink); }
   [data-theme="d"] .cover > .cover-photo {
-    position: relative; inset: auto; width: 64%; aspect-ratio: 1; margin: 44px auto 0; border-radius: 50%;
-    border: 6px solid #fff; background-color: var(--ph); color: var(--sub);
+    /* [2026-12-15] gigi916@naver.com 대장님 선택(샘플 1번): 원을 크게(64% → 82%), 흰 테두리 제거 */
+    position: relative; inset: auto; width: 82%; aspect-ratio: 1; margin: 30px auto 0; border-radius: 50%;
+    border: 0; background-color: var(--ph); color: var(--sub);
     background-size: 150%; background-position: 60% 30%; /* 세로 사진에서 얼굴 쪽을 원 안에 크게 */
     /* 사진 뒤로 번지는 파스텔 수채 얼룩 */
     box-shadow: -26px 16px 22px 8px rgba(156,195,234,.45), 26px -14px 26px 4px rgba(168,220,200,.38), 0 18px 30px 0 rgba(247,220,140,.35);
@@ -500,11 +501,11 @@
     address: '경기 부천시 원미구 길주로 71 리파인빌 3층',
     cover: asset('images/cover.jpg'),
     // [2026-12-15] gigi916@naver.com 'full' = 일러스트가 커버 전체를 채움 (일러스트에 깃발·제목이 있어 페이지 제목은 숨김)
-    coverStyle: 'full',                                // 'full' | 'poster' = 일러스트 카드 | 'circle' = 원형 액자
+    coverStyle: 'circle',                              // 'full' = 화면 가득 | 'poster' = 일러스트 카드 | 'circle' = 원형
     coverHasTitle: false,                              // [2026-12-15] 메인 사진에 제목·깃발이 그려져 있으면 true (현재 사진은 없음 → 페이지 제목 표시)
     // [2026-12-15] gigi916@naver.com 원형일 때 사진의 어느 부분을 보여줄지
-    // 현재 일러스트(864x1152)의 x 22~842, y 302~1122 영역 = 왕관~얼굴, 아래쪽 목 부분은 리본이 덮음
-    coverCrop: { size: '105.4%', position: '50% 91%' },
+    // 현재 사진(1086x1448)의 폭 전체, 위에서 약 38px부터 = 왕관 꼭대기~턱, 옷깃 부분은 리본이 덮음
+    coverCrop: { size: '100%', position: '50% 10%' },
     coverCrown: false,                                 // 왕관 낙서 장식 (일러스트에 왕관이 있으므로 끔)
     galleryShowEmpty: true,                            // 사진 고르는 동안 빈 칸도 표시. 손님에게 보내기 전 false 권장
     map: asset('images/map.jpg'),
