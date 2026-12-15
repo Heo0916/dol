@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="도하의 첫 번째 생일에 초대합니다">
 <meta property="og:description" content="2027년 2월 13일(토) 오전 11시 30분 · 드마리스 부천점 베네홀">
-<meta property="og:image" content="https://heo0916.github.io/dol/images/og.jpg?v=20261215-2"> <!-- 사진 교체 시 ASSET_V와 함께 v 값 변경 -->
+<meta property="og:image" content="https://heo0916.github.io/dol/images/og.jpg?v=20261215-3"> <!-- 사진 교체 시 ASSET_V와 함께 v 값 변경 -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://heo0916.github.io/dol/">
@@ -491,7 +491,7 @@
   // [2026-12-14] gigi916@naver.com 초대장 설정값 — 실제 정보로 교체
   // [2026-12-15] gigi916@naver.com 이미지 캐시 무효화 버전: 사진을 교체할 때마다 값을 바꾸면
   // 휴대폰·카톡 브라우저가 예전 사진을 (최대 10분) 계속 보여주는 문제 없이 바로 새 사진을 불러옴
-  const ASSET_V = '20261215-2';
+  const ASSET_V = '20261215-3';
   const asset = (path) => `${path}?v=${ASSET_V}`;
 
   const CONFIG = {
@@ -501,8 +501,8 @@
     address: '경기 부천시 원미구 길주로 71 리파인빌 3층',
     cover: asset('images/cover.jpg'),
     // [2026-12-15] gigi916@naver.com 'full' = 일러스트가 커버 전체를 채움 (일러스트에 깃발·제목이 있어 페이지 제목은 숨김)
-    coverStyle: 'circle',                              // 'full' = 화면 가득 | 'poster' = 일러스트 카드 | 'circle' = 원형
-    coverHasTitle: false,                              // [2026-12-15] 메인 사진에 제목·깃발이 그려져 있으면 true (현재 사진은 없음 → 페이지 제목 표시)
+    coverStyle: 'full',                                // 'full' = 화면 가득 | 'poster' = 일러스트 카드 | 'circle' = 원형
+    coverHasTitle: true,                               // [2026-12-15] 메인 이미지에 제목·깃발이 그려져 있으면 true (현재 합성 이미지에 있음 → 페이지 제목 숨김)
     // [2026-12-15] gigi916@naver.com 원형일 때 사진의 어느 부분을 보여줄지
     // 현재 사진(1086x1448)의 폭 전체, 위에서 약 38px부터 = 왕관 꼭대기~턱, 옷깃 부분은 리본이 덮음
     coverCrop: { size: '100%', position: '50% 10%' },
