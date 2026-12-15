@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="도하의 첫 번째 생일에 초대합니다">
 <meta property="og:description" content="2027년 2월 13일(토) 오전 11시 30분 · 드마리스 부천점 베네홀">
-<meta property="og:image" content="https://heo0916.github.io/dol/images/og.jpg?v=20261215-3"> <!-- 사진 교체 시 ASSET_V와 함께 v 값 변경 -->
+<meta property="og:image" content="https://heo0916.github.io/dol/images/og.jpg?v=20261215-4"> <!-- 사진 교체 시 ASSET_V와 함께 v 값 변경 -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://heo0916.github.io/dol/">
@@ -317,6 +317,14 @@
     background: linear-gradient(180deg, rgba(253,251,246,0) 0%, var(--bg) 100%);
   }
   [data-theme="d"] .cover.cover-full .crown { display: none; }
+  /* [2026-12-15] gigi916@naver.com 메인 이미지에 빈 리본이 그려져 있을 때: 그 리본 안에 날짜를 손글씨로 얹고 페이지 리본은 숨김 */
+  [data-theme="d"] .cover-date {
+    position: absolute; left: 50%; top: var(--date-y, 95%); transform: translate(-50%, -50%); z-index: 2;
+    margin: 0; white-space: nowrap; font-family: var(--display); font-size: clamp(16px, 5.4vw, 24px); line-height: 1; color: #4a6488;
+  }
+  [data-theme="d"] .cover.date-in-image .d-foot .ribbon { display: none; }
+  [data-theme="d"] .cover.date-in-image .d-foot { margin-top: 6px; }
+  [data-theme="d"] .cover.date-in-image .cover-photo.full::after { height: 3%; } /* 아래 페이드가 리본을 흐리지 않도록 최소화 */
   [data-theme="d"] .crown { position: absolute; top: -40px; right: 4%; width: 70px; transform: rotate(14deg); }
   /* [2026-12-15] gigi916@naver.com 리본이 원형 사진 아래쪽에 걸치도록 하단 블록을 위로 당김 (사진보다 위에 그려짐) */
   [data-theme="d"] .d-foot { margin-top: -30px; }
@@ -491,7 +499,7 @@
   // [2026-12-14] gigi916@naver.com 초대장 설정값 — 실제 정보로 교체
   // [2026-12-15] gigi916@naver.com 이미지 캐시 무효화 버전: 사진을 교체할 때마다 값을 바꾸면
   // 휴대폰·카톡 브라우저가 예전 사진을 (최대 10분) 계속 보여주는 문제 없이 바로 새 사진을 불러옴
-  const ASSET_V = '20261215-3';
+  const ASSET_V = '20261215-4';
   const asset = (path) => `${path}?v=${ASSET_V}`;
 
   const CONFIG = {
@@ -506,6 +514,7 @@
     // [2026-12-15] gigi916@naver.com 원형일 때 사진의 어느 부분을 보여줄지
     // 현재 사진(1086x1448)의 폭 전체, 위에서 약 38px부터 = 왕관 꼭대기~턱, 옷깃 부분은 리본이 덮음
     coverCrop: { size: '100%', position: '50% 10%' },
+    coverDateInImage: { top: '94.8%' },                // 메인 이미지 속 빈 리본의 세로 중심 위치 (없으면 null → 페이지 리본 사용)
     coverCrown: false,                                 // 왕관 낙서 장식 (일러스트에 왕관이 있으므로 끔)
     galleryShowEmpty: true,                            // 사진 고르는 동안 빈 칸도 표시. 손님에게 보내기 전 false 권장
     map: asset('images/map.jpg'),
@@ -777,6 +786,14 @@
   }
 
   if (CONFIG.coverStyle === 'poster') $('#cover-photo').classList.add('poster');
+  if (CONFIG.coverDateInImage && document.documentElement.getAttribute('data-theme') === 'd') {
+    const dateEl = document.createElement('p');
+    dateEl.className = 'cover-date';
+    dateEl.textContent = $('.ribbon').textContent; // 날짜 문구는 페이지 리본과 동일하게 유지
+    dateEl.style.setProperty('--date-y', CONFIG.coverDateInImage.top);
+    $('#cover-photo').appendChild(dateEl);
+    $('#cover').classList.add('date-in-image');
+  }
   if (CONFIG.coverStyle === 'full') {
     $('#cover-photo').classList.add('full');
     $('#cover').classList.add('cover-full');
