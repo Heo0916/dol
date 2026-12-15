@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="도하의 첫 번째 생일에 초대합니다">
 <meta property="og:description" content="2027년 2월 13일(토) 오전 11시 30분 · 드마리스 부천점 베네홀">
-<meta property="og:image" content="https://heo0916.github.io/dol/images/og.jpg">
+<meta property="og:image" content="https://heo0916.github.io/dol/images/og.jpg?v=20261215-2"> <!-- 사진 교체 시 ASSET_V와 함께 v 값 변경 -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://heo0916.github.io/dol/">
@@ -488,12 +488,17 @@
   'use strict';
 
   // [2026-12-14] gigi916@naver.com 초대장 설정값 — 실제 정보로 교체
+  // [2026-12-15] gigi916@naver.com 이미지 캐시 무효화 버전: 사진을 교체할 때마다 값을 바꾸면
+  // 휴대폰·카톡 브라우저가 예전 사진을 (최대 10분) 계속 보여주는 문제 없이 바로 새 사진을 불러옴
+  const ASSET_V = '20261215-2';
+  const asset = (path) => `${path}?v=${ASSET_V}`;
+
   const CONFIG = {
     eventAt: new Date('2027-02-13T11:30:00+09:00'),   // KST 기준 행사 시작 시각
     babyName: '도하',
     venueQuery: '드마리스 부천점',                        // 지도 앱 검색어 (정확한 업체명 권장)
     address: '경기 부천시 원미구 길주로 71 리파인빌 3층',
-    cover: 'images/cover.jpg',
+    cover: asset('images/cover.jpg'),
     // [2026-12-15] gigi916@naver.com 'full' = 일러스트가 커버 전체를 채움 (일러스트에 깃발·제목이 있어 페이지 제목은 숨김)
     coverStyle: 'full',                                // 'full' | 'poster' = 일러스트 카드 | 'circle' = 원형 액자
     coverHasTitle: false,                              // [2026-12-15] 메인 사진에 제목·깃발이 그려져 있으면 true (현재 사진은 없음 → 페이지 제목 표시)
@@ -502,16 +507,16 @@
     coverCrop: { size: '105.4%', position: '50% 91%' },
     coverCrown: false,                                 // 왕관 낙서 장식 (일러스트에 왕관이 있으므로 끔)
     galleryShowEmpty: true,                            // 사진 고르는 동안 빈 칸도 표시. 손님에게 보내기 전 false 권장
-    map: 'images/map.jpg',
+    map: asset('images/map.jpg'),
   };
   // 갤러리 사진: 파일 경로와 사진 아래 표시될 짧은 캡션
   const PHOTOS = [
-    { src: 'images/g1.jpg', caption: '50 DAYS' },
-    { src: 'images/g2.jpg', caption: '100 DAYS' },
-    { src: 'images/g3.jpg', caption: '4 MONTHS' },
-    { src: 'images/g4.jpg', caption: '6 MONTHS' },
-    { src: 'images/g5.jpg', caption: '9 MONTHS' },
-    { src: 'images/g6.jpg', caption: '12 MONTHS' },
+    { src: asset('images/g1.jpg'), caption: '50 DAYS' },
+    { src: asset('images/g2.jpg'), caption: '100 DAYS' },
+    { src: asset('images/g3.jpg'), caption: '4 MONTHS' },
+    { src: asset('images/g4.jpg'), caption: '6 MONTHS' },
+    { src: asset('images/g5.jpg'), caption: '9 MONTHS' },
+    { src: asset('images/g6.jpg'), caption: '12 MONTHS' },
   ];
 
   const $ = (sel) => document.querySelector(sel);
