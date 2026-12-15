@@ -499,6 +499,7 @@
     // 현재 일러스트(864x1152)의 x 22~842, y 302~1122 영역 = 왕관~얼굴, 아래쪽 목 부분은 리본이 덮음
     coverCrop: { size: '105.4%', position: '50% 91%' },
     coverCrown: false,                                 // 왕관 낙서 장식 (일러스트에 왕관이 있으므로 끔)
+    galleryShowEmpty: true,                            // 사진 고르는 동안 빈 칸도 표시. 손님에게 보내기 전 false 권장
     map: 'images/map.jpg',
   };
   // 갤러리 사진: 파일 경로와 사진 아래 표시될 짧은 캡션
@@ -601,10 +602,13 @@
     const count = $('#lb-count');
     let lastFocus = null;
 
-    // [2026-12-15] gigi916@naver.com 실제로 있는 사진만 표시 (빈 회색 칸 노출 방지)
-    // - images/ 에 g1~g6.jpg 를 추가하면 코드 수정 없이 자동으로 나타남, 하나도 없으면 섹션 자체를 숨김
+    // [2026-12-15] gigi916@naver.com 갤러리 표시 방식
+    // - CONFIG.galleryShowEmpty = true : 사진이 없는 칸도 캡션과 함께 빈 칸으로 표시 (사진 고르는 동안)
+    // - false : 실제로 있는 사진만 표시, 하나도 없으면 섹션 자체를 숨김 (손님에게 보내기 전 권장)
     const exists = await Promise.all(PHOTOS.map((p) => loadImage(p.src)));
-    const photos = PHOTOS.filter((_, i) => exists[i]);
+    const photos = PHOTOS
+      .map((p, i) => ({ ...p, ok: exists[i] }))
+      .filter((p) => CONFIG.galleryShowEmpty || p.ok);
     if (photos.length === 0) {
       grid.closest('section').hidden = true;
       return;
@@ -615,7 +619,8 @@
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.setAttribute('aria-label', `${p.caption} 사진 크게 보기`);
-      tile.style.backgroundImage = cssUrl(p.src);
+      if (p.ok) tile.style.backgroundImage = cssUrl(p.src);
+      else tile.className = 'empty';
       const cap = document.createElement('span');
       cap.textContent = p.caption;
       tile.appendChild(cap);
@@ -624,17 +629,18 @@
 
       const slide = document.createElement('div');
       slide.className = 'lb-slide';
-      const img = document.createElement('img');
-      img.alt = p.caption;
-      img.loading = 'lazy';
-      img.src = p.src;
-      img.addEventListener('error', () => {
+      if (p.ok) {
+        const img = document.createElement('img');
+        img.alt = p.caption;
+        img.loading = 'lazy';
+        img.src = p.src;
+        slide.appendChild(img);
+      } else {
         const ph = document.createElement('span');
         ph.className = 'lb-empty';
         ph.textContent = `${p.caption} · PHOTO`;
-        img.replaceWith(ph);
-      }, { once: true });
-      slide.appendChild(img);
+        slide.appendChild(ph);
+      }
       track.appendChild(slide);
     });
 
