@@ -31,11 +31,12 @@
   // - 화면 깜빡임을 막기 위해 본문 그리기 전에 head 에서 테마를 먼저 지정
   // - 시안별 추가 글꼴은 해당 시안일 때만 불러와 기본 시안의 로딩 속도에 영향 없음
   (function () {
-    var DEFAULT_THEME = 'c'; // [2026-12-14] gigi916@naver.com 최종 시안 C(블루 팝) 확정
+    var DEFAULT_THEME = 'd'; // [2026-12-15] gigi916@naver.com 아내 요청으로 시안 D(파스텔 손글씨)를 기본으로 변경
     var THEME_FONTS = {
       a: null,
       b: 'https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Gowun+Dodum&display=swap',
-      c: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap'
+      c: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap',
+      d: 'https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gowun+Dodum&family=Quicksand:wght@500;700&display=swap'
     };
     var t = new URLSearchParams(location.search).get('theme');
     if (!Object.prototype.hasOwnProperty.call(THEME_FONTS, t)) t = DEFAULT_THEME; // 허용 값 외 입력 무시
@@ -257,6 +258,82 @@
   [data-theme="c"] .nav-links a + a { border-left: 0; }
   [data-theme="c"] .pill { background: var(--point); font-weight: 700; }
   [data-theme="c"] .pill.ghost { background: var(--paper); color: var(--point); border: 0; }
+
+  /* 시안 D 전용 장식 요소: 다른 시안에서는 숨김 */
+  .only-d { display: none; }
+
+  /* =====================================================================
+     [2026-12-15] gigi916@naver.com 시안 D "파스텔 손글씨" — 종이 질감 + 파스텔 깃발 + 손글씨,
+     원형 사진(수채 번짐 테두리) + 왕관 낙서 + 리본 날짜, 폴라로이드 갤러리
+     ===================================================================== */
+  [data-theme="d"] {
+    --bg: #fdfbf6; --paper: #ffffff; --ink: #3d5a80; --sub: #8a9bb0; --line: #d6e3f1; --ph: #e8f0f9; --point: #6f9fd8;
+    --en: 'Quicksand', 'Gowun Dodum', sans-serif;
+    --display: 'Nanum Pen Script', 'Gowun Dodum', cursive;
+    --num: 'Quicksand', 'Gowun Dodum', sans-serif;
+    --ko: 'Gowun Dodum', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  }
+  [data-theme="d"] .only-d { display: block; }
+  [data-theme="d"] body { background: #eaf2fb; }
+  [data-theme="d"] main {
+    background-color: var(--bg);
+    /* 은은한 종이 질감 (외부 이미지 없이 SVG 노이즈로 생성) */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  [data-theme="d"] .cover { height: auto; min-height: 0; padding: 0 0 64px; color: var(--ink); background: none; justify-content: flex-start; text-align: center; }
+  [data-theme="d"] .cover::after, [data-theme="d"] .cover-top, [data-theme="d"] .cover-bottom, [data-theme="d"] .scroll-hint { display: none; }
+  [data-theme="d"] .bunting { display: block; width: 100%; height: auto; }
+  [data-theme="d"] .d-sub { font-family: var(--en); font-weight: 500; font-size: 16px; color: var(--sub); margin-top: 18px; letter-spacing: .03em; }
+  [data-theme="d"] .d-title { font-family: var(--display); font-size: 56px; line-height: 1.05; color: var(--ink); }
+  [data-theme="d"] .cover > .cover-photo {
+    position: relative; inset: auto; width: 64%; aspect-ratio: 1; margin: 44px auto 0; border-radius: 50%;
+    border: 6px solid #fff; background-color: var(--ph); color: var(--sub);
+    background-size: 150%; background-position: 60% 30%; /* 세로 사진에서 얼굴 쪽을 원 안에 크게 */
+    /* 사진 뒤로 번지는 파스텔 수채 얼룩 */
+    box-shadow: -26px 16px 22px 8px rgba(156,195,234,.45), 26px -14px 26px 4px rgba(168,220,200,.38), 0 18px 30px 0 rgba(247,220,140,.35);
+  }
+  [data-theme="d"] .crown { position: absolute; top: -40px; right: 4%; width: 70px; transform: rotate(14deg); }
+  [data-theme="d"] .ribbon {
+    position: relative; display: inline-block; margin-top: 34px; padding: 4px 26px;
+    background: #fff; border: 1.5px solid var(--point); border-radius: 4px;
+    font-family: var(--display); font-size: 25px; color: var(--ink); line-height: 1.3;
+  }
+  [data-theme="d"] .ribbon::before, [data-theme="d"] .ribbon::after {
+    content: ''; position: absolute; top: 7px; width: 22px; height: 100%; background: #cfe1f4;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 35% 50%); z-index: -1;
+  }
+  [data-theme="d"] .ribbon::before { left: -18px; }
+  [data-theme="d"] .ribbon::after { right: -18px; transform: scaleX(-1); }
+  [data-theme="d"] .d-msg { font-family: var(--display); font-size: 24px; line-height: 1.45; color: #5b7593; margin: 24px 0 14px; }
+  [data-theme="d"] .d-info { font-size: 13.5px; color: var(--sub); line-height: 1.8; }
+
+  [data-theme="d"] .label { color: var(--point); font-weight: 700; letter-spacing: .2em; font-size: 12px; }
+  [data-theme="d"] .display { font-style: normal; font-size: 42px; line-height: 1.1; color: var(--ink); }
+  [data-theme="d"] .body { color: #4f6680; font-weight: 400; }
+  [data-theme="d"] .born { font-family: var(--display); font-style: normal; font-size: 22px; letter-spacing: 0; color: var(--point); }
+  [data-theme="d"] .rule { width: 0; height: 40px; background: none; border-left: 2px dotted #bcd4ee; }
+  [data-theme="d"] .date-big { font-weight: 700; font-size: 60px; color: var(--point); }
+  [data-theme="d"] .date-sub { font-weight: 700; letter-spacing: .12em; font-size: 13px; color: var(--ink); }
+  [data-theme="d"] .cal { background: #fff; border: 1.5px dashed #bcd4ee; border-radius: 18px; padding: 18px 12px 10px; }
+  [data-theme="d"] .cal th { font-weight: 700; }
+  [data-theme="d"] .cal td { font-weight: 500; }
+  [data-theme="d"] .cal td.event span { background: var(--point); font-weight: 700; }
+  [data-theme="d"] .countdown { gap: 8px; }
+  [data-theme="d"] .countdown div { min-width: 62px; padding: 10px 0 6px; border-radius: 14px; background: #fff; border: 1.5px dashed #bcd4ee; }
+  [data-theme="d"] .countdown b { font-weight: 700; font-size: 28px; color: var(--ink); }
+  [data-theme="d"] .countdown span { font-weight: 700; letter-spacing: .1em; }
+  /* 폴라로이드 갤러리: 흰 테두리 + 아래 캡션 + 살짝 기울임 */
+  [data-theme="d"] .gallery { gap: 18px 10px; margin: 0 6px; }
+  [data-theme="d"] .gallery button { border: 6px solid #fff; border-bottom-width: 26px; box-shadow: 0 4px 12px rgba(61,90,128,.14); transform: rotate(-2deg); }
+  [data-theme="d"] .gallery button:nth-child(even) { transform: rotate(2deg); }
+  [data-theme="d"] .gallery button span, [data-theme="d"] .gallery button.empty span { left: 0; right: 0; bottom: -25px; text-align: center; font-family: var(--display); font-size: 16px; letter-spacing: 0; color: var(--sub); text-shadow: none; }
+  [data-theme="d"] .map { margin: 0 0 32px; border-radius: 18px; border: 6px solid #fff; box-shadow: 0 4px 12px rgba(61,90,128,.12); }
+  [data-theme="d"] .nav-links { border: 0; gap: 8px; }
+  [data-theme="d"] .nav-links a { border-radius: 14px; background: #fff; border: 1.5px solid var(--line); }
+  [data-theme="d"] .nav-links a + a { border-left: 1.5px solid var(--line); }
+  [data-theme="d"] .pill { background: var(--point); }
+  [data-theme="d"] .pill.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+  [data-theme="d"] .thanks { font-style: normal; font-size: 48px; color: var(--point); }
 </style>
 </head>
 <body>
@@ -264,12 +341,30 @@
 
   <!-- 1. 커버 -->
   <section class="cover" id="cover">
-    <div class="cover-photo" id="cover-photo"><span class="ph-note" id="cover-note">COVER PHOTO</span></div>
+    <!-- [2026-12-15] gigi916@naver.com 시안 D 전용 머리 장식: 깃발 가랜드(스크립트로 생성) + 손글씨 제목 -->
+    <div class="d-head only-d">
+      <svg class="bunting" id="bunting" viewBox="0 0 360 64" aria-hidden="true"></svg>
+      <p class="d-sub">1st birthday party</p>
+      <p class="d-title">도하의 첫 생일</p>
+    </div>
+    <div class="cover-photo" id="cover-photo">
+      <span class="ph-note" id="cover-note">COVER PHOTO</span>
+      <svg class="crown only-d" viewBox="0 0 64 46" aria-hidden="true">
+        <path d="M6 40 L9 12 L21 27 L32 6 L43 27 L55 12 L58 40 Z" fill="none" stroke="#6f9fd8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="9" cy="9" r="3.2" fill="#f3cf6b"/><circle cx="32" cy="4" r="3.2" fill="#f3cf6b"/><circle cx="55" cy="9" r="3.2" fill="#f3cf6b"/>
+      </svg>
+    </div>
     <div class="cover-top"><span>02.13</span><span>2027</span></div>
     <div class="cover-bottom">
       <p class="label">The First Birthday</p>
       <h1>Doha<br>is turning one</h1>
       <p>2027. 2. 13. SAT 11:00 AM<br>드마리스 부천점 베네홀</p>
+    </div>
+    <!-- [2026-12-15] gigi916@naver.com 시안 D 전용 하단: 리본 날짜 + 손글씨 문구 -->
+    <div class="d-foot only-d">
+      <p class="ribbon">2027. 02. 13 토요일</p>
+      <p class="d-msg">사랑으로 자란 열두 달,<br>도하의 첫 생일을 함께해 주세요</p>
+      <p class="d-info">2027년 2월 13일 토요일 오전 11시<br>드마리스 부천점 3층 베네홀</p>
     </div>
     <span class="scroll-hint" aria-hidden="true"></span>
   </section>
@@ -591,7 +686,7 @@
     const bar = document.createElement('nav');
     bar.className = 'theme-switch';
     bar.setAttribute('aria-label', '디자인 시안 선택');
-    [['a', 'A 에디토리얼'], ['b', 'B 하늘'], ['c', 'C 블루 팝']].forEach(([key, label]) => {
+    [['a', 'A 에디토리얼'], ['b', 'B 하늘'], ['c', 'C 블루 팝'], ['d', 'D 파스텔']].forEach(([key, label]) => {
       const a = document.createElement('a');
       a.href = `?theme=${key}`;
       a.textContent = label;
@@ -601,7 +696,33 @@
     document.body.appendChild(bar);
   }
 
+  // [2026-12-15] gigi916@naver.com 시안 D 깃발 가랜드: 아래로 처진 곡선 줄 위에 삼각 깃발을 등간격 배치
+  // 곡선은 (0,8)-(180,40)-(360,8) 2차 베지어 → x = 360t, y = 8 + 64t(1-t)
+  function renderBunting() {
+    const svg = $('#bunting');
+    if (!svg) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const COLORS = ['#9cc3ea', '#f7dc8c', '#a8dcc8', '#c9d9f2'];
+    const string = document.createElementNS(NS, 'path');
+    string.setAttribute('d', 'M0 8 Q180 40 360 8');
+    string.setAttribute('fill', 'none');
+    string.setAttribute('stroke', '#b7c9de');
+    string.setAttribute('stroke-width', '1.5');
+    svg.appendChild(string);
+    const COUNT = 9;
+    for (let i = 0; i < COUNT; i++) {
+      const x = 20 + i * 40;
+      const t = x / 360;
+      const y = 8 + 64 * t * (1 - t);
+      const flag = document.createElementNS(NS, 'path');
+      flag.setAttribute('d', `M${(x - 15).toFixed(1)} ${y.toFixed(1)} L${(x + 15).toFixed(1)} ${y.toFixed(1)} L${x} ${(y + 30).toFixed(1)} Z`);
+      flag.setAttribute('fill', COLORS[i % COLORS.length]);
+      svg.appendChild(flag);
+    }
+  }
+
   applyBackground($('#cover-photo'), CONFIG.cover, () => $('#cover-note').remove());
+  renderBunting();
   renderThemeSwitcher();
   applyBackground($('#map'), CONFIG.map, () => { $('#map').textContent = ''; });
   renderCalendar();
