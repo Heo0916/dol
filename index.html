@@ -527,13 +527,14 @@
     mapPlace: { keyword: '드마리스 부천점', address: '경기 부천시 원미구 길주로 71', label: '드마리스 부천점' },
   };
   // 갤러리 사진: 파일 경로와 사진 아래 표시될 짧은 캡션
+  // [2026-12-16] gigi916@naver.com 30일 사진을 맨 앞에 추가, 마지막 칸(10개월)은 빼고 9개월까지만
   const PHOTOS = [
+    { src: asset('images/g0.jpg'), caption: '30 DAYS' },
     { src: asset('images/g1.jpg'), caption: '50 DAYS' },
     { src: asset('images/g2.jpg'), caption: '100 DAYS' },
     { src: asset('images/g3.jpg'), caption: '4 MONTHS' },
     { src: asset('images/g4.jpg'), caption: '6 MONTHS' },
     { src: asset('images/g5.jpg'), caption: '9 MONTHS' },
-    { src: asset('images/g6.jpg'), caption: '10 MONTHS' }, // [2026-12-16] gigi916@naver.com 돌잔치가 생일보다 앞이라 12개월 → 10개월
   ];
 
   const $ = (sel) => document.querySelector(sel);
