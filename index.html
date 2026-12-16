@@ -144,7 +144,11 @@
   .lb-slide .lb-empty { color: rgba(255,255,255,.4); font-size: 13px; letter-spacing: .15em; }
 
   /* ---------- 오시는 길 ---------- */
-  .map { aspect-ratio: 4 / 3; background: var(--ph) center / cover no-repeat; margin: 0 -32px 36px; display: flex; align-items: center; justify-content: center; font-size: 12px; letter-spacing: .15em; color: var(--sub); }
+  .map { aspect-ratio: 4 / 3; background: var(--ph) center / cover no-repeat; margin: 0 -32px 36px; display: flex; align-items: center; justify-content: center; font-size: 12px; letter-spacing: .15em; color: var(--sub); overflow: hidden; }
+  /* [2026-12-16] gigi916@naver.com 카카오맵: 처음엔 잠겨 있어 페이지 스크롤을 방해하지 않고, 탭하면 움직이기·확대 가능 */
+  .map.kakao { display: block; position: relative; letter-spacing: 0; }
+  .map-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 12px; color: var(--ink); white-space: nowrap; pointer-events: none; }
+  .map-label { padding: 5px 11px; border-radius: 999px; background: #fff; border: 1.5px solid var(--point, #1f1d1a); box-shadow: 0 2px 6px rgba(0,0,0,.12); font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; }
   .venue { font-size: 17px; font-weight: 500; }
   .addr { font-size: 13.5px; font-weight: 300; color: var(--sub); margin-top: 4px; }
   .text-btn { font-size: 12.5px; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; margin-top: 6px; }
@@ -517,7 +521,10 @@
     coverDateInImage: { top: '94.8%' },                // 메인 이미지 속 빈 리본의 세로 중심 위치 (없으면 null → 페이지 리본 사용)
     coverCrown: false,                                 // 왕관 낙서 장식 (일러스트에 왕관이 있으므로 끔)
     galleryShowEmpty: true,                            // 사진 고르는 동안 빈 칸도 표시. 손님에게 보내기 전 false 권장
-    map: asset('images/map.jpg'),
+    map: asset('images/map.jpg'),                      // 카카오맵을 못 불러올 때 대신 보여줄 캡처 이미지 (없으면 지도 칸 숨김)
+    // [2026-12-16] gigi916@naver.com 카카오맵 JavaScript 키: 웹페이지에 공개되는 키이며 카카오 콘솔에 등록한 도메인에서만 동작
+    kakaoMapKey: '4526a0fb7d542916b183b5e0f68a1d94',
+    mapPlace: { keyword: '드마리스 부천점', address: '경기 부천시 원미구 길주로 71', label: '드마리스 부천점' },
   };
   // 갤러리 사진: 파일 경로와 사진 아래 표시될 짧은 캡션
   const PHOTOS = [
@@ -760,6 +767,81 @@
     document.body.appendChild(bar);
   }
 
+  // ---------- 오시는 길 지도 ----------
+  // [2026-12-16] gigi916@naver.com 1순위 카카오맵 → 실패 시 2순위 캡처 이미지(images/map.jpg) → 둘 다 없으면 지도 칸 숨김
+  function hideOrImageMap() {
+    const box = $('#map');
+    loadImage(CONFIG.map).then((ok) => {
+      if (ok) { box.style.backgroundImage = cssUrl(CONFIG.map); box.textContent = ''; }
+      else box.hidden = true; // 회색 "MAP" 자리표시가 손님에게 보이지 않도록
+    });
+  }
+
+  function loadKakaoSdk(key) {
+    return new Promise((resolve, reject) => {
+      if (window.kakao && window.kakao.maps) return resolve();
+      const s = document.createElement('script');
+      s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&autoload=false&libraries=services`;
+      const timer = setTimeout(() => reject(new Error('kakao sdk timeout')), 8000);
+      s.onload = () => { clearTimeout(timer); (window.kakao && window.kakao.maps) ? resolve() : reject(new Error('kakao sdk missing')); };
+      s.onerror = () => { clearTimeout(timer); reject(new Error('kakao sdk load error (도메인 등록·카카오맵 활성화 확인)')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // 장소 좌표: 키워드 검색(주소가 일치하는 결과 우선) → 실패 시 주소 검색
+  function locatePlace(place) {
+    return new Promise((resolve) => {
+      const done = (lat, lng) => resolve(new kakao.maps.LatLng(lat, lng));
+      const byAddress = () => new kakao.maps.services.Geocoder().addressSearch(place.address, (r, st) => {
+        if (st === kakao.maps.services.Status.OK && r[0]) done(r[0].y, r[0].x); else resolve(null);
+      });
+      new kakao.maps.services.Places().keywordSearch(place.keyword, (data, st) => {
+        if (st !== kakao.maps.services.Status.OK || !data.length) return byAddress();
+        const roadKey = place.address.split(' ').slice(-2).join(' '); // 예: "길주로 71"
+        const hit = data.find((d) => (d.road_address_name || '').includes(roadKey)) || null;
+        if (hit) done(hit.y, hit.x); else byAddress();
+      });
+    });
+  }
+
+  async function initMap() {
+    const box = $('#map');
+    if (!CONFIG.kakaoMapKey) return hideOrImageMap();
+    try {
+      await loadKakaoSdk(CONFIG.kakaoMapKey);
+      await new Promise((r) => kakao.maps.load(r));
+      const pos = await locatePlace(CONFIG.mapPlace);
+      if (!pos) throw new Error('장소 좌표를 찾지 못함');
+      box.textContent = '';
+      box.classList.add('kakao');
+      // 처음엔 드래그·확대를 꺼서 손가락으로 페이지를 내릴 때 지도가 스크롤을 가로채지 않게 함
+      const map = new kakao.maps.Map(box, { center: pos, level: 3, draggable: false, scrollwheel: false, disableDoubleClickZoom: true });
+      map.setZoomable(false);
+      new kakao.maps.Marker({ position: pos, map });
+      const label = document.createElement('div');
+      label.className = 'map-label';
+      label.textContent = CONFIG.mapPlace.label;
+      new kakao.maps.CustomOverlay({ position: pos, content: label, yAnchor: 2.6, map });
+      const hint = document.createElement('div');
+      hint.className = 'map-hint';
+      hint.textContent = '지도를 탭하면 움직일 수 있어요';
+      box.appendChild(hint);
+      box.addEventListener('click', () => {
+        map.setDraggable(true);
+        map.setZoomable(true);
+        map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+        hint.remove();
+      }, { once: true });
+      // 섹션이 나타나는 애니메이션 뒤 크기 재계산, 중심 유지
+      setTimeout(() => { map.relayout(); map.setCenter(pos); }, 1000);
+    } catch (err) {
+      console.warn('[map]', err.message);
+      box.classList.remove('kakao');
+      hideOrImageMap();
+    }
+  }
+
   // [2026-12-15] gigi916@naver.com 시안 D 깃발 가랜드: 아래로 처진 곡선 줄 위에 삼각 깃발을 등간격 배치
   // 곡선은 (0,8)-(180,40)-(360,8) 2차 베지어 → x = 360t, y = 8 + 64t(1-t)
   function renderBunting() {
@@ -808,7 +890,7 @@
   applyBackground($('#cover-photo'), CONFIG.cover, () => $('#cover-note').remove());
   renderBunting();
   renderThemeSwitcher();
-  applyBackground($('#map'), CONFIG.map, () => { $('#map').textContent = ''; });
+  initMap();
   renderCalendar();
   startCountdown();
   renderGallery();
